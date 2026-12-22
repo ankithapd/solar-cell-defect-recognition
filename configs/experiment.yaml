@@ -1,0 +1,67 @@
+project:
+  name: solar-cell-defect-recognition
+  version: "0.1.0"
+
+dataset:
+  name: ELPV
+  raw_dir: data/raw/elpv-dataset
+  processed_dir: data/processed
+  splits_dir: data/splits
+  image_size: 128
+  channels: 1
+  defect_threshold: 0.5
+  test_ratio: 0.2
+  validation_ratio: 0.2
+  split_seed: 42
+
+model:
+  name: baseline_cnn
+  input_channels: 1
+  convolution_channels: [32, 64, 128]
+  dropout: 0.3
+  output_classes: 1
+
+training:
+  batch_size: 32
+  epochs: 50
+  learning_rate: 0.001
+  optimizer: adam
+  loss: weighted_bce
+  early_stopping_patience: 7
+  device: auto
+
+experiments:
+  seeds: [42, 123, 456, 789, 1024]
+
+  configurations:
+    E1:
+      train: mono
+      test: poly
+    E2:
+      train: poly
+      test: mono
+    E3:
+      train: mono
+      test: mono
+    E4:
+      train: poly
+      test: poly
+
+evaluation:
+  primary_metrics:
+    - recall
+    - f1
+    - auroc
+
+  secondary_metrics:
+    - accuracy
+    - precision
+
+  bootstrap_iterations: 2000
+  confidence_level: 0.95
+
+results:
+  checkpoints_dir: results/checkpoints
+  metrics_dir: results/metrics
+  predictions_dir: results/predictions
+  figures_dir: results/figures
